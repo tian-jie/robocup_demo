@@ -1,5 +1,4 @@
 __pycache__/
-logs/
 videos/
 .ipynb_checkpoints
 MUJOCO_LOG.TXT
