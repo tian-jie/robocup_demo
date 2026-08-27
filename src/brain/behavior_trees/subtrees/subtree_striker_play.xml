@@ -25,6 +25,7 @@
                         <StrikerDecide decision_out="{decision}" decision_in="{decision}" chase_threshold="1.0" />
                         <SubTree ID="FindBall" _while="decision=='find'" _autoremap="true" />
                      </ReactiveSequence>
+                        <RLPlay _while="decision == 'rl_play'" min_msec="1500"/>
                         <Assist _while="decision == 'assist'" vx_limit = "0.2" vy_limit="0.2" />
                         <Chase   _while="decision == 'chase'"  vx_limit="0.9"  vy_limit="0.2"  vtheta_limit="1.0"  dist="0.1" safe_dist="0.5" />
                         <RLVisionKick _while="decision == 'auto_visual_kick'" min_msec_kick="1500" max_msec_kick="7000" range="6.0"/>

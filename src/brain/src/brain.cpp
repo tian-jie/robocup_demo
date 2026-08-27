@@ -116,6 +116,9 @@ Brain::Brain() : rclcpp::Node("brain_node")
     declare_parameter<double>("RLVisionKick.autoVisualKickEnableDistMin", 0.5);
     declare_parameter<double>("RLVisionKick.autoVisualKickEnableDistMax", 1.5);
     declare_parameter<double>("RLVisionKick.autoVisualKickEnableAngle", 0.5);
+
+    declare_parameter<bool>("RLPlay.enable", false);
+    declare_parameter<int>("RLPlay.custom_mode", -1);
     
     declare_parameter<int>("locator.min_marker_count", 5);
     declare_parameter<double>("locator.max_residual", 0.3);
@@ -207,6 +210,8 @@ void Brain::init()
     pubBallPosition = create_publisher<geometry_msgs::msg::Point>("/booster_soccer/ball_position" + topic_suffix, 10);
     pubTeammatesPoses = create_publisher<std_msgs::msg::Float64MultiArray>("/booster_soccer/teammates_poses" + topic_suffix, 10);
     pubKickBall = create_publisher<brain::msg::Kick>("/kick_ball", 10);
+    pubRlPlayEnable = create_publisher<std_msgs::msg::Bool>("/booster_soccer/rl_play/enable" + topic_suffix, 10);
+    pubBallKnown = create_publisher<std_msgs::msg::Bool>("/booster_soccer/ball_known" + topic_suffix, 10);
 
     // subscribe to depth image topic
     string depthTopic = config->get_depth_image_topic();
@@ -330,6 +335,7 @@ void Brain::tick()
     publishRobotPose();
     publishBallPosition();
     publishTeammatesPoses();
+    publishRlPlayTopics();
     
     // Publish kick message
     pubKickMsg();
@@ -2624,6 +2630,20 @@ void Brain::publishBallPosition()
     msg.z = 0.0;
     
     pubBallPosition->publish(msg);
+}
+
+void Brain::publishRlPlayTopics()
+{
+    if (pubRlPlayEnable) {
+        std_msgs::msg::Bool enableMsg;
+        enableMsg.data = data->rlPlayEnabled;
+        pubRlPlayEnable->publish(enableMsg);
+    }
+    if (pubBallKnown && tree) {
+        std_msgs::msg::Bool knownMsg;
+        knownMsg.data = tree->getEntry<bool>("ball_location_known") || tree->getEntry<bool>("tm_ball_pos_reliable");
+        pubBallKnown->publish(knownMsg);
+    }
 }
 
 void Brain::publishTeammatesPoses()

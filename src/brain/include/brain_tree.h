@@ -376,6 +376,36 @@ private:
     bool stepDecelerate();
 };
 
+class RLPlay : public StatefulActionNode
+{
+public:
+    RLPlay(const string &name, const NodeConfig &config, Brain *_brain) : StatefulActionNode(name, config), brain(_brain) {}
+
+    static PortsList providedPorts()
+    {
+        return {
+            InputPort<double>("min_msec", 1500, "Minimum duration before allowing an early exit (milliseconds)"),
+        };
+    }
+
+    NodeStatus onStart() override;
+    NodeStatus onRunning() override;
+    void onHalted() override;
+
+private:
+    Brain *brain;
+    rclcpp::Time _startTime;
+    bool _isDecelerating = false;
+    bool _started = false;
+    bool _pendingWalk = false;
+    rclcpp::Time _decelStartTime;
+    double _decelDurationMs = 500.0;
+
+    void startDecelerate(double durationMs = 500.0);
+    bool stepDecelerate();
+    void stopPlay();
+};
+
 class StandStill : public StatefulActionNode
 {
 public:

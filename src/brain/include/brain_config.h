@@ -63,6 +63,8 @@ public:
     double get_ball_control_cost_threshold();
 
     bool get_enable_auto_visual_kick();
+    bool get_enable_rl_play();
+    int get_rl_play_custom_mode();
     double get_auto_visual_kick_enable_dist_min();
     double get_auto_visual_kick_enable_dist_max();
     double get_auto_visual_kick_enable_angle();

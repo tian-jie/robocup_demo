@@ -15,6 +15,8 @@ echo "[START VISION]"
 nohup ros2 launch vision launch.py > vision.log 2>&1 &
 echo "[START BRAIN]"
 nohup ros2 launch brain launch.py "$@"  > brain.log 2>&1 &
+echo "[START RL PLAY]"
+nohup ros2 launch rl_play_node launch.py > rl_play.log 2>&1 &
 echo "[START GAME_CONTROLLER]"
 nohup ros2 launch game_controller launch.py > game_controller.log 2>&1 &
 echo "[DONE]"

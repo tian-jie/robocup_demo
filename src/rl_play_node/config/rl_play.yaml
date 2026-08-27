@@ -1,0 +1,8 @@
+rl_play_node:
+  ros__parameters:
+    robot_name: ""
+    device: "cpu"
+    publish_low_cmd: true
+    infer_when_disabled: false
+    control_hz: 50.0
+    checkpoint: ""

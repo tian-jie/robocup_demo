@@ -64,6 +64,17 @@ int RobotClient::robocupWalk()
     return call(booster_interface::CreateChangeModeMsg(booster::robot::RobotMode::kWalking));
 }
 
+int RobotClient::changeMode(int mode)
+{
+    booster_interface::msg::BoosterApiReqMsg msg;
+    msg.api_id = static_cast<int64_t>(booster::robot::b1::LocoApiId::kChangeMode);
+    nlohmann::json body;
+    body["mode"] = mode;
+    msg.body = body.dump();
+    std::cout << "RobotClient::changeMode mode=" << mode << std::endl;
+    return call(msg);
+}
+
 int RobotClient::enterDamping()
 {
     return call(booster_interface::CreateChangeModeMsg(booster::robot::RobotMode::kDamping));

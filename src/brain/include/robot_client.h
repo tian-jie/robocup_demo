@@ -111,6 +111,8 @@ public:
       */
      int robocupWalk();
 
+     int changeMode(int mode);
+
     /**
      * @brief Enter damping mode
      */

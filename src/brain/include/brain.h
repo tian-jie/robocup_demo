@@ -4,6 +4,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <opencv2/opencv.hpp>
 #include <std_msgs/msg/string.hpp>
+#include <std_msgs/msg/bool.hpp>
 #include <std_msgs/msg/float64_multi_array.hpp>
 #include <sensor_msgs/msg/joy.hpp>
 #include <sensor_msgs/msg/compressed_image.hpp>
@@ -161,6 +162,8 @@ public:
      */
     void publishBallPosition();
 
+    void publishRlPlayTopics();
+
     /**
      * @brief Publish teammates' positions (field coordinate system)
      */
@@ -287,6 +290,8 @@ private:
     rclcpp::Publisher<geometry_msgs::msg::Point>::SharedPtr pubBallPosition;
     rclcpp::Publisher<brain::msg::Kick>::SharedPtr pubKickBall;
     rclcpp::Publisher<std_msgs::msg::Float64MultiArray>::SharedPtr pubTeammatesPoses;
+    rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr pubRlPlayEnable;
+    rclcpp::Publisher<std_msgs::msg::Bool>::SharedPtr pubBallKnown;
 
     // ------------------------------------------------------ debug logs related ------------------------------------------------------
     void logLags();

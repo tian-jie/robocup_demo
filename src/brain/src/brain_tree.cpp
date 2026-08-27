@@ -53,6 +53,7 @@ void BrainTree::init()
     REGISTER_BUILDER(MoveHead)
     REGISTER_BUILDER(CheckAndStandUp)
     REGISTER_BUILDER(RLVisionKick)
+    REGISTER_BUILDER(RLPlay)
     REGISTER_BUILDER(Assist)
 
     // Register Locator related nodes
@@ -808,6 +809,12 @@ NodeStatus StrikerDecide::tick() {
     if (!(iKnowBallPos || tmBallPosReliable))
     {
         newDecision = "find";
+    } else if (brain->config->get_enable_rl_play()) {
+        if (!brain->data->tmImLead) {
+            newDecision = "assist";
+        } else {
+            newDecision = "rl_play";
+        }
     } else if (
                 brain->config->get_enable_auto_visual_kick() &&
                 brain->data->tmImLead && 
@@ -1194,6 +1201,98 @@ bool RLVisionKick::stepDecelerate()
     return false;
 }
 
+NodeStatus RLPlay::onStart()
+{
+    _startTime = brain->get_clock()->now();
+    _isDecelerating = false;
+    _started = false;
+    _pendingWalk = false;
+    brain->data->shouldExitRLPlay = false;
+    brain->data->rlPlayEnabled = false;
+    startDecelerate(500.0);
+    stepDecelerate();
+    return NodeStatus::RUNNING;
+}
+
+NodeStatus RLPlay::onRunning()
+{
+    if (brain->data->shouldExitRLPlay) {
+        stopPlay();
+        return NodeStatus::SUCCESS;
+    }
+
+    if (_isDecelerating) {
+        stepDecelerate();
+        if (!_isDecelerating) {
+            if (_pendingWalk) {
+                stopPlay();
+                return NodeStatus::SUCCESS;
+            }
+            if (!_started) {
+                int customMode = brain->config->get_rl_play_custom_mode();
+                if (customMode >= 0) {
+                    brain->client->changeMode(customMode);
+                }
+                brain->data->rlPlayEnabled = true;
+                _started = true;
+            }
+        }
+        return NodeStatus::RUNNING;
+    }
+
+    double elapsed = brain->msecsSince(_startTime);
+    double minMsec = getInput<double>("min_msec").value();
+    bool shouldExit = (brain->data->lose_ball || brain->tree->getEntry<bool>("ball_out") || !brain->data->tmImLead)
+        && (elapsed > minMsec);
+    if (shouldExit) {
+        startDecelerate(500.0);
+        _pendingWalk = true;
+        stepDecelerate();
+        return NodeStatus::RUNNING;
+    }
+    return NodeStatus::RUNNING;
+}
+
+void RLPlay::onHalted()
+{
+    stopPlay();
+    _isDecelerating = false;
+    _started = false;
+    _pendingWalk = false;
+}
+
+void RLPlay::stopPlay()
+{
+    brain->data->rlPlayEnabled = false;
+    brain->data->shouldExitRLPlay = false;
+    brain->client->setVelocity(0.0, 0.0, 0.0);
+    brain->client->robocupWalk();
+}
+
+void RLPlay::startDecelerate(double durationMs)
+{
+    if (_isDecelerating) {
+        return;
+    }
+    _isDecelerating = true;
+    _decelStartTime = brain->get_clock()->now();
+    _decelDurationMs = durationMs;
+}
+
+bool RLPlay::stepDecelerate()
+{
+    if (!_isDecelerating) {
+        return true;
+    }
+    double elapsed = brain->msecsSince(_decelStartTime);
+    brain->client->setVelocity(0.0, 0.0, 0.0);
+    if (elapsed >= _decelDurationMs) {
+        _isDecelerating = false;
+        return true;
+    }
+    return false;
+}
+
 NodeStatus StandStill::onStart()
 {
 
@@ -1453,6 +1552,7 @@ NodeStatus CheckAndStandUp::tick()
         brain->data->currentRobotModeIndex == 1 && 
         brain->data->recoveryPerformedRetryCount < brain->config->get_retry_max_count()) {
         brain->data->shouldExitRLVisionKick = true;
+        brain->data->shouldExitRLPlay = true;
         brain->client->standUp();
         brain->data->recoveryPerformed = true;
         brain->log->debug("recovery", format("Recovery retry count: %d", brain->data->recoveryPerformedRetryCount));
@@ -1471,6 +1571,7 @@ NodeStatus CheckAndStandUp::tick()
         brain->data->recoveryPerformedRetryCount = 0;
         brain->data->recoveryPerformed = false;
         brain->data->shouldExitRLVisionKick = false;
+        brain->data->shouldExitRLPlay = false;
         brain->log->debug("recovery", "Reset recovery, recoveryState: " + to_string(static_cast<int>(brain->data->recoveryState)));
     }
 

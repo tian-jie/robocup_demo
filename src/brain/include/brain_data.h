@@ -123,6 +123,8 @@ public:
     bool tmImInVisualKick = false; // Whether I am currently in VisualKick mode, used to coordinate with teammates and avoid conflicts.
 
     bool shouldExitRLVisionKick = false; // Whether to exit RL-based vision kick mode, used to coordinate with brain tree and ensure smooth transition back to normal behavior after visual kick.
+    bool rlPlayEnabled = false;
+    bool shouldExitRLPlay = false;
 
     int discoveryMsgId = 0;
     rclcpp::Time discoveryMsgTime;
