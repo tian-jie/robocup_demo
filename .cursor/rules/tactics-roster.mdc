@@ -1,0 +1,14 @@
+---
+description: NvN tactics roster, missing players, and what not to train separately
+globs: rl_play/code/tactics/**,docs/tactics*.md
+alwaysApply: false
+---
+
+# Tactics roster
+
+- Skills stay on `rl_play`. This package is team tactics only (lead pass/shoot, off-ball targets, GK).
+- Brain owns who is on the field. Tactics consume an **alive roster** (`player_id`, pose, GK flag / `isAlive`), not a resized `n` with compacted indices.
+- Lead, pass targets, and formation use **alive players only**. Do not pass toward a missing slot’s stale pose.
+- Do **not** spawn separate train jobs for 1v1, 1v2, 2v3, … . Use one env plus an alive mask (asymmetric counts are just different masks).
+- Scope: 3v3 and 5v5 full + incomplete first. Include 7v7 / 11v11 only if the same mask is cheap. Do not prioritize cross-format (3v5, 5v11).
+- Current 2D env has an `alive` mask; reset sets everyone True (full roster). Later 1v3/2v3 fine-tune flips the mask. Do not compact jersey indices. Do not randomize missing players during full-roster work.
