@@ -7,7 +7,6 @@
 
 import os
 import time
-import glob
 import yaml
 import argparse
 import numpy as np
@@ -49,7 +48,9 @@ if __name__ == "__main__":
     model = ActorCritic(cfg)
 
     if not cfg["basic"]["checkpoint"] or (cfg["basic"]["checkpoint"] == "-1") or (cfg["basic"]["checkpoint"] == -1):
-        cfg["basic"]["checkpoint"] = sorted(glob.glob(os.path.join("logs", "**/*.pth"), recursive=True), key=os.path.getmtime)[-1]
+        from utils.checkpoint import latest_policy_checkpoint
+
+        cfg["basic"]["checkpoint"] = latest_policy_checkpoint()
     print("Loading model from {}".format(cfg["basic"]["checkpoint"]))
     model_dict = torch.load(cfg["basic"]["checkpoint"], map_location="cpu", weights_only=True)
     model.load_state_dict(model_dict["model"], strict=False)

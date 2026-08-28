@@ -1,5 +1,5 @@
 basic:
-  checkpoint: null # set to -1 to load last saved model
+  checkpoint: null # set to -1 to load newest .pth under models/ (then logs/)
   headless: false
   device: "cuda:0"
   max_iterations: 20000

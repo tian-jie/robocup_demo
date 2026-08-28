@@ -1,5 +1,6 @@
 __pycache__/
 videos/
+logs/
 .ipynb_checkpoints
 MUJOCO_LOG.TXT
 .DS_Store

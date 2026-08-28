@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import glob
 import os
 from typing import Optional
 
@@ -105,19 +106,29 @@ class RLPlayNode(Node):
 
     def _default_checkpoint(self) -> str:
         roots = [os.getcwd(), os.path.abspath(os.path.join(os.path.dirname(__file__), *([".."] * 6)))]
-        candidates = []
+        code_dirs = []
         for root in roots:
             cur = root
             for _ in range(8):
-                candidates.append(os.path.join(cur, "rl_play", "code", "logs", "model.pth"))
+                code_dirs.append(os.path.join(cur, "rl_play", "code"))
                 parent = os.path.dirname(cur)
                 if parent == cur:
                     break
                 cur = parent
-        for path in candidates:
-            if os.path.isfile(path):
-                return path
-        return os.path.join(os.getcwd(), "rl_play", "code", "logs", "model.pth")
+        seen = set()
+        for code_dir in code_dirs:
+            if code_dir in seen:
+                continue
+            seen.add(code_dir)
+            for sub in ("models", "logs"):
+                root = os.path.join(code_dir, sub)
+                preferred = os.path.join(root, "model.pth")
+                if os.path.isfile(preferred):
+                    return preferred
+                hits = glob.glob(os.path.join(root, "**", "*.pth"), recursive=True)
+                if hits:
+                    return sorted(hits, key=os.path.getmtime)[-1]
+        return os.path.join(os.getcwd(), "rl_play", "code", "models", "model.pth")
 
     def _on_enable(self, msg: Bool) -> None:
         self.enabled = bool(msg.data)

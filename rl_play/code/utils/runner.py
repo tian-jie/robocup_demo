@@ -6,7 +6,6 @@
 
 
 import os
-import glob
 import yaml
 import argparse
 import numpy as np
@@ -144,7 +143,9 @@ class Runner:
         if not self.cfg["basic"]["checkpoint"]:
             return
         if (self.cfg["basic"]["checkpoint"] == "-1") or (self.cfg["basic"]["checkpoint"] == -1):
-            self.cfg["basic"]["checkpoint"] = sorted(glob.glob(os.path.join("logs", "**/*.pth"), recursive=True), key=os.path.getmtime)[-1]
+            from utils.checkpoint import latest_policy_checkpoint
+
+            self.cfg["basic"]["checkpoint"] = latest_policy_checkpoint()
         print("Loading model from {}".format(self.cfg["basic"]["checkpoint"]))
         model_dict = torch.load(self.cfg["basic"]["checkpoint"], map_location=self.device, weights_only=True)
         self.model.load_state_dict(model_dict["model"], strict=False)

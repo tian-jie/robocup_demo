@@ -1,0 +1,32 @@
+# NvN 2D 战术（同一套代码，改 players_per_team 即可：3/5/7/11）
+# Lead 追球/出脚是脚本（对应 rl_play）；规则层只决定传/射和跑位目标点。
+
+env:
+  players_per_team: 3
+  num_envs: 1
+  dt: 0.05
+  episode_length_s: 20.0
+  field_length: 14.0
+  field_width: 9.0
+  goal_width: 2.6
+  goal_depth: 0.6
+  penalty_length: 3.0
+  penalty_width: 6.0
+  player_radius: 0.25
+  ball_radius: 0.11
+  vx_limit: 1.0
+  vy_limit: 0.4
+  yaw_rate_limit: 1.2
+  command_lag: 0.35
+  ball_friction: 0.6
+  kick_speed: 4.5
+  kick_range: 0.45
+  kick_facing_tol: 0.5
+  kick_target_facing_tol: 0.45 # 出脚瞬间，身体朝向与出球方向最大夹角（rad）
+  kickoff_opponent_min_ball_dist: 2.0 # 开球阶段，非开球队伍不能进入球周围该半径（m）
+  kick_cooldown_s: 0.6
+
+rules:
+  pass_lane_width: 0.55
+  pass_min_forward_x: 0.2 # 传球目标在进攻坐标系下至少前向这么多米，避免明显回传
+  shoot_when_attack_x: 0.55 # 进攻坐标系下，超过半场这么深则优先射门

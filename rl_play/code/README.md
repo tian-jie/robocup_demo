@@ -67,13 +67,13 @@ To start training a policy, run the following command:
 $ python train.py --task=T1 --headless
 ```
 
-Training logs and saved models will be stored in `logs/<date-time>/`.
+Training TensorBoard runs are stored in `logs/<date-time>/`. Deployed policy weights belong in `models/` (e.g. `models/model.pth`). `--checkpoint=-1` loads the newest `.pth` under `models/`, then falls back to `logs/`.
 
 #### Configurations
 
 Training settings are loaded from `envs/<task>.yaml`. You can also override config values using command-line arguments:
 
-- `--checkpoint`: Path of the model checkpoint to load (set to `-1` to use the most recent model).
+- `--checkpoint`: Path of the model checkpoint to load (set to `-1` to use the most recent `.pth` in `models/` or `logs/`).
 - `--headless`: Run headless without creating a viewer window.
 - `--num_envs`: Number of environments to create.
 - `--device`: Device for simulation and training (e.g., `cuda:0`, `cpu`). 
@@ -116,6 +116,15 @@ To test the policy in MuJoCo, run:
 
 ```sh
 $ python play_mujoco.py --task=T1 --checkpoint=-1
+```
+
+### 3. NvN tactics (2D)
+
+Team tactics (pass/shoot, off-ball, GK) share one code path for 3v3 through 11v11. See [docs/tactics_training.md](../../docs/tactics_training.md).
+
+```sh
+$ python tactics/play_2d.py
+$ python tactics/play_2d.py --players 5
 ```
 
 ## Acknowledgments
