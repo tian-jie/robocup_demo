@@ -17,6 +17,8 @@ nohup ros2 launch vision launch.py sim:=true > vision.log 2>&1 &
 # nohup ros2 launch detection_converter detection_converter.launch.py > vision.log 2>&1 &
 echo "[START BRAIN]"
 nohup ros2 launch brain launch.py sim:=true "$@"  > brain.log 2>&1 &
+echo "[START RL PLAY]"
+nohup ros2 launch rl_play_node launch.py sim:=true > rl_play.log 2>&1 &
 echo "[START GAME_CONTROLLER]"
 nohup ros2 launch game_controller launch.py sim:=true > game_controller.log 2>&1 &
 echo "[DONE]"

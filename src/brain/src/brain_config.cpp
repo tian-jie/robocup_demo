@@ -158,6 +158,14 @@ bool BrainConfig::get_enable_auto_visual_kick() {
     return static_cast<rclcpp::Node*>(brain)->get_parameter_or("RLVisionKick.enableAutoVisualKick", true);
 }
 
+bool BrainConfig::get_enable_rl_play() {
+    return static_cast<rclcpp::Node*>(brain)->get_parameter_or("RLPlay.enable", false);
+}
+
+int BrainConfig::get_rl_play_custom_mode() {
+    return static_cast<rclcpp::Node*>(brain)->get_parameter_or("RLPlay.custom_mode", -1);
+}
+
 double BrainConfig::get_auto_visual_kick_enable_dist_min() {
     return static_cast<rclcpp::Node*>(brain)->get_parameter_or("RLVisionKick.autoVisualKickEnableDistMin", 0.5);
 }

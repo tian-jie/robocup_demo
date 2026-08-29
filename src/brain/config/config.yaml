@@ -63,6 +63,12 @@ brain_node:
       autoVisualKickEnableDistMax: 4.0
       autoVisualKickEnableAngle: 0.8
 
+    RLPlay:
+      # When true, striker uses rl_play instead of chase/adjust/kick/visual-kick.
+      enable: true
+      # Studio/SDK custom-control mode id. -1 = do not change mode (safer first run).
+      custom_mode: -1
+
     locator:
       min_marker_count: 5
       max_residual: 0.35
